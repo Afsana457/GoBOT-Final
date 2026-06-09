@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GoZayaan — Legal AI Assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:       #F5F6F8;
+    --surface:  #FFFFFF;
+    --card:     #FFFFFF;
+    --border:   #E2E6EC;
+    --border2:  #CBD2DC;
+    --text:     #111827;
+    --muted:    #6B7A92;
+    --soft:     #9BAABB;
+
+    --navy:     #1B2B4B;
+    --teal:     #0F7A5A;
+    --teal-lt:  #E6F5F0;
+    --teal-mid: #C0E8DC;
+    --gold:     #B07D1A;
+    --gold-lt:  #FDF6E7;
+
+    --c1:       #185FA5; --c1lt: #EBF3FC; --c1mid: #BDD8F5;
+    --c2:       #276B2A; --c2lt: #EBF5EB; --c2mid: #B8DFB9;
+    --c3:       #5438B0; --c3lt: #F0EDFC; --c3mid: #CFC8F5;
+    --c4:       #B84020; --c4lt: #FCF0EB; --c4mid: #F5C9B8;
+    --c5:       #0F7A5A; --c5lt: #E6F5F0; --c5mid: #B8E3D5;
+
+    --radius:   12px;
+    --radius-sm:8px;
+    --shadow:   0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md:0 4px 12px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.04);
+  }
+
+  html, body {
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  .app {
+    max-width: 700px;
+    margin: 0 auto;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 0 16px 40px;
+  }
+
+  /* ── Header ── */
+  .header {
+    padding: 28px 0 22px;
+    border-bottom: 1.5px solid var(--border);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .logo {
+    width: 44px; height: 44px;
+    background: var(--navy);
+    border-radius: 11px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    box-shadow: var(--shadow);
+  }
+  .logo svg { width: 22px; height: 22px; fill: white; }
+  .header-text h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.2rem;
+    color: var(--navy);
+    line-height: 1.25;
+  }
+  .header-text p {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: 2px;
+    letter-spacing: 0.02em;
+  }
+  .header-badge {
+    margin-left: auto;
+    background: var(--teal-lt);
+    border: 1px solid var(--teal-mid);
+    color: var(--teal);
+    font-size: 0.67rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* ── Nav ── */
+  .nav-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 18px;
+    min-height: 30px;
+  }
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.76rem;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    padding: 5px 13px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.15s;
+    flex-shrink: 0;
+    box-shadow: var(--shadow);
+  }
+  .back-btn:hover { background: var(--bg); color: var(--navy); border-color: var(--border2); }
+  .back-btn svg { width: 13px; height: 13px; }
+  .breadcrumb {
+    display: flex; align-items: center; gap: 5px;
+    flex-wrap: wrap;
+    font-size: 0.71rem;
+    color: var(--muted);
+    overflow: hidden;
+  }
+  .breadcrumb span { cursor: pointer; }
+  .breadcrumb span:hover { color: var(--navy); }
+  .breadcrumb .sep { opacity: 0.4; cursor: default; }
+  .breadcrumb .active { color: var(--navy); font-weight: 600; cursor: default; }
+
+  /* ── Screens ── */
+  .screen { display: none; animation: fadeUp 0.22s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(5px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Home ── */
+  .home-intro {
+    background: var(--navy);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-md);
+  }
+  .home-intro p {
+    font-size: 0.81rem;
+    color: rgba(255,255,255,0.75);
+    line-height: 1.75;
+  }
+  .home-intro p strong { color: #5DCAA5; font-weight: 500; }
+
+  .section-label {
+    font-size: 0.63rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--soft);
+    margin-bottom: 10px;
+  }
+
+  .law-list { display: flex; flex-direction: column; gap: 7px; margin-bottom: 8px; }
+  .law-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    transition: all 0.15s;
+    box-shadow: var(--shadow);
+  }
+  .law-card:hover { border-color: var(--border2); box-shadow: var(--shadow-md); transform: translateY(-1px); }
+  .law-num {
+    width: 36px; height: 36px;
+    border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.72rem; font-weight: 700;
+    flex-shrink: 0; letter-spacing: 0.02em;
+  }
+  .law-info { flex: 1; min-width: 0; }
+  .law-title { font-size: 0.86rem; font-weight: 600; color: var(--navy); margin-bottom: 1px; }
+  .law-sub { font-size: 0.71rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .law-arrow { color: var(--soft); flex-shrink: 0; }
+  .law-arrow svg { width: 15px; height: 15px; }
+
+  .takeaway-card {
+    background: var(--teal-lt);
+    border: 1.5px solid var(--teal-mid);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    transition: all 0.15s;
+    margin-top: 8px;
+    box-shadow: var(--shadow);
+  }
+  .takeaway-card:hover { border-color: var(--teal); box-shadow: var(--shadow-md); transform: translateY(-1px); }
+  .takeaway-icon {
+    width: 36px; height: 36px;
+    border-radius: 9px;
+    background: var(--teal);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .takeaway-icon svg { width: 18px; height: 18px; stroke: white; fill: none; }
+  .takeaway-title { font-size: 0.86rem; font-weight: 600; color: var(--teal); }
+  .takeaway-sub { font-size: 0.71rem; color: #5A9E87; margin-top: 1px; }
+
+  /* ── Law Screen ── */
+  .law-overview {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .law-ov-tag {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.63rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+  }
+  .law-ov-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.15rem;
+    color: var(--navy);
+    margin-bottom: 8px;
+    line-height: 1.3;
+  }
+  .law-ov-body { font-size: 0.79rem; color: var(--muted); line-height: 1.78; }
+
+  .sub-list { display: flex; flex-direction: column; gap: 7px; }
+  .sub-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 13px 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: all 0.15s;
+    box-shadow: var(--shadow);
+  }
+  .sub-card:hover { border-color: var(--border2); box-shadow: var(--shadow-md); transform: translateY(-1px); }
+  .sub-icon {
+    width: 34px; height: 34px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .sub-icon svg { width: 17px; height: 17px; }
+  .sub-title { font-size: 0.83rem; font-weight: 600; color: var(--navy); margin-bottom: 1px; }
+  .sub-desc { font-size: 0.69rem; color: var(--muted); }
+  .sub-arrow svg { width: 14px; height: 14px; stroke: var(--soft); }
+
+  /* ── Answer Screen ── */
+  .answer-wrap {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    box-shadow: var(--shadow);
+  }
+  .answer-tag {
+    display: inline-block;
+    font-size: 0.63rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+  }
+  .answer-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.08rem;
+    color: var(--navy);
+    line-height: 1.35;
+    margin-bottom: 10px;
+  }
+  .answer-intro {
+    font-size: 0.79rem;
+    color: var(--muted);
+    line-height: 1.78;
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .points-list { display: flex; flex-direction: column; gap: 11px; margin-bottom: 16px; }
+  .point-item { display: flex; gap: 12px; align-items: flex-start; }
+  .point-marker {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    margin-top: 0px;
+    font-size: 0.63rem;
+    font-weight: 700;
+  }
+  .point-head { font-size: 0.81rem; font-weight: 600; color: var(--navy); margin-bottom: 2px; }
+  .point-text { font-size: 0.77rem; color: var(--muted); line-height: 1.72; }
+  .extras-divider { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
+  .extras-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .extra-block { background: var(--bg); border-radius: var(--radius-sm); padding: 11px 13px; border: 1px solid var(--border); }
+  .extra-label { font-size: 0.6rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--soft); margin-bottom: 4px; }
+  .extra-val { font-size: 0.74rem; color: var(--text); line-height: 1.6; }
+
+  /* ── Takeaways Screen ── */
+  .takeaways-header {
+    background: var(--navy);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow-md);
+  }
+  .takeaways-header h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.2rem;
+    color: white;
+    margin-bottom: 6px;
+  }
+  .takeaways-header p { font-size: 0.78rem; color: rgba(255,255,255,0.6); line-height: 1.7; }
+  .takeaway-items { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+  .takeaway-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 15px 17px;
+    display: flex;
+    gap: 13px;
+    align-items: flex-start;
+    box-shadow: var(--shadow);
+  }
+  .ti-icon {
+    width: 34px; height: 34px;
+    border-radius: 8px;
+    background: var(--teal-lt);
+    border: 1px solid var(--teal-mid);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .ti-icon svg { width: 17px; height: 17px; stroke: var(--teal); fill: none; }
+  .ti-head { font-size: 0.83rem; font-weight: 600; color: var(--navy); margin-bottom: 3px; }
+  .ti-body { font-size: 0.75rem; color: var(--muted); line-height: 1.72; }
+  .final-quote {
+    background: var(--teal-lt);
+    border: 1px solid var(--teal-mid);
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    text-align: center;
+  }
+  .final-quote p {
+    font-family: 'DM Serif Display', serif;
+    font-style: italic;
+    font-size: 0.9rem;
+    color: var(--teal);
+    line-height: 1.7;
+  }
+
+  .footer { padding: 18px 0 4px; text-align: center; font-size: 0.65rem; color: var(--soft); letter-spacing: 0.04em; }
+
+  @media (max-width: 480px) {
+    .extras-grid { grid-template-columns: 1fr; }
+    .header-badge { display: none; }
+    .law-sub, .sub-desc { display: none; }
+  }
+
+  /* ── Ask Me Anything ── */
+  .ama-card {
+    background: var(--navy);
+    border: 1.5px solid #2A3F60;
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    transition: all 0.15s;
+    margin-top: 8px;
+    box-shadow: var(--shadow);
+  }
+  .ama-card:hover { border-color: #4A6FA5; box-shadow: var(--shadow-md); transform: translateY(-1px); }
+  .ama-icon { width:36px;height:36px;border-radius:9px;background:rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;flex-shrink:0; }
+  .ama-icon svg { width:18px;height:18px;stroke:#93C5FD;fill:none; }
+  .ama-title { font-size:0.86rem;font-weight:600;color:#E0EEFF; }
+  .ama-sub { font-size:0.71rem;color:#7A99C2;margin-top:1px; }
+  .ama-intro { background:var(--navy);border-radius:var(--radius);padding:16px 20px;margin-bottom:14px; }
+  .ama-intro p { font-size:0.78rem;color:rgba(255,255,255,0.6);line-height:1.7; }
+  .ama-intro p strong { color:#93C5FD;font-weight:500; }
+  .chat-history { display:flex;flex-direction:column;gap:12px;margin-bottom:14px;min-height:60px; }
+  .chat-empty { text-align:center;padding:28px 0;font-size:0.78rem;color:var(--soft); }
+  .chat-empty svg { width:32px;height:32px;stroke:var(--soft);margin:0 auto 8px;display:block; }
+  .msg-user { align-self:flex-end;background:var(--navy);color:#E0EEFF;border-radius:14px 14px 3px 14px;padding:10px 15px;font-size:0.82rem;max-width:85%;line-height:1.6; }
+  .msg-ai { align-self:flex-start;background:var(--card);border:1px solid var(--border);border-radius:3px 14px 14px 14px;padding:12px 16px;font-size:0.82rem;max-width:92%;line-height:1.72;color:var(--text);box-shadow:var(--shadow); }
+  .msg-ai strong { color:var(--navy);font-weight:600; }
+  .msg-ai-label { font-size:0.63rem;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;color:var(--teal);margin-bottom:6px; }
+  .msg-error { align-self:flex-start;background:#FFF0F0;border:1px solid #FECACA;border-radius:3px 14px 14px 14px;padding:10px 15px;font-size:0.8rem;color:#991B1B;max-width:90%; }
+  .typing-indicator { display:flex;align-items:center;gap:5px;padding:12px 16px;background:var(--card);border:1px solid var(--border);border-radius:3px 14px 14px 14px;align-self:flex-start;box-shadow:var(--shadow); }
+  .typing-dot { width:7px;height:7px;border-radius:50%;background:var(--teal);animation:typingBounce 1.2s infinite; }
+  .typing-dot:nth-child(2){animation-delay:0.2s} .typing-dot:nth-child(3){animation-delay:0.4s}
+  @keyframes typingBounce{0%,60%,100%{transform:translateY(0);opacity:0.4}30%{transform:translateY(-5px);opacity:1}}
+  .ama-input-row { display:flex;gap:9px;align-items:flex-end;position:sticky;bottom:0;background:var(--bg);padding:10px 0 4px; }
+  .ama-input { flex:1;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:11px 14px;font-size:0.84rem;font-family:'DM Sans',sans-serif;color:var(--text);resize:none;min-height:46px;max-height:120px;transition:border-color 0.15s;box-shadow:var(--shadow); }
+  .ama-input:focus{outline:none;border-color:var(--teal)} .ama-input::placeholder{color:var(--soft)}
+  .ama-send { width:46px;height:46px;background:var(--navy);border:none;border-radius:var(--radius);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.15s;box-shadow:var(--shadow); }
+  .ama-send:hover{background:var(--teal)} .ama-send:disabled{opacity:0.4;cursor:not-allowed}
+  .ama-send svg{width:18px;height:18px;stroke:white;fill:none}
+  .suggested-q{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+  .sq-btn{font-size:0.72rem;font-family:'DM Sans',sans-serif;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:5px 12px;cursor:pointer;color:var(--text);transition:all 0.15s}
+  .sq-btn:hover{background:var(--teal-lt);border-color:var(--teal-mid);color:var(--teal)}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="header">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5S10.62 6.5 12 6.5s2.5 1.12 2.5 2.5S13.38 11.5 12 11.5z"/>
+      </svg>
+    </div>
+    <div class="header-text">
+      <h1>GoZayaan Legal Assistant</h1>
+      <p>From Startup to Success — Bangladesh Business Law</p>
+    </div>
+    <div class="header-badge">5 Laws Covered</div>
+  </header>
+
+  <div class="nav-bar" id="nav-bar" style="display:none">
+    <button class="back-btn" onclick="goBack()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+      Back
+    </button>
+    <div class="breadcrumb" id="breadcrumb"></div>
+  </div>
+
+  <!-- HOME -->
+  <div class="screen active" id="screen-home">
+    <div class="home-intro">
+      <p>Explore how <strong>GoZayaan</strong> — Bangladesh's leading Online Travel Agency — navigates <strong>five core business laws</strong> on its journey from a 2017 Dhaka startup to a <strong>$8.1M-funded</strong> platform. Select a law to explore its three sub-sections.</p>
+    </div>
+    <div class="section-label">Select a law to explore</div>
+    <div class="law-list" id="law-list"></div>
+    <div class="takeaway-card" onclick="showTakeaways()">
+      <div class="takeaway-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 1 7 7c0 3-1.5 5-4 6.5V17H9v-1.5C6.5 14 5 12 5 9a7 7 0 0 1 7-7z"/></svg>
+      </div>
+      <div class="law-info">
+        <div class="takeaway-title">Key Takeaways</div>
+        <div class="takeaway-sub">The unified legal story — startup to success</div>
+      </div>
+      <div class="law-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></div>
+    </div>
+
+    <div class="ama-card" onclick="showAMA()">
+      <div class="ama-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      </div>
+      <div class="law-info">
+        <div class="ama-title">Ask Me Anything</div>
+        <div class="ama-sub">Ask any question about GoZayaan's legal structure — AI powered</div>
+      </div>
+      <div class="law-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></div>
+    </div>
+  </div>
+
+  <!-- LAW -->
+  <div class="screen" id="screen-law">
+    <div class="law-overview" id="law-overview"></div>
+    <div class="section-label">Explore sub-sections</div>
+    <div class="sub-list" id="sub-list"></div>
+  </div>
+
+  <!-- ANSWER -->
+  <div class="screen" id="screen-sub">
+    <div class="answer-wrap" id="answer-wrap"></div>
+  </div>
+
+  <!-- TAKEAWAYS -->
+  <div class="screen" id="screen-takeaways">
+    <div class="takeaways-header">
+      <h2>Key Takeaways</h2>
+      <p>Five legal lessons from GoZayaan's journey from a 2017 Dhaka startup to Bangladesh's leading OTA.</p>
+    </div>
+    <div class="takeaway-items" id="takeaway-items"></div>
+    <div class="final-quote">
+      <p>"GoZayaan converted travel uncertainty into enforceable trust — through corporate structure, contract design, payment discipline, and legally verified supplier relationships."</p>
+    </div>
+  </div>
+
+  <!-- ASK ME ANYTHING -->
+  <div class="screen" id="screen-ama">
+    <div class="ama-intro">
+      <p>Ask any question about <strong>GoZayaan's legal structure</strong> — incorporation, contracts, payments, partnerships, consumer protection, risk factors, or anything from the five laws. Powered by AI.</p>
+    </div>
+    <div class="suggested-q" id="suggested-q">
+      <button class="sq-btn" onclick="askSuggested('How does GoZayaan satisfy all 9 conditions of a valid contract?')">9 contract conditions?</button>
+      <button class="sq-btn" onclick="askSuggested('What happens if GoZayaan issues a dishonoured cheque under Sec. 138?')">Cheque dishonour risk?</button>
+      <button class="sq-btn" onclick="askSuggested('How did the Companies Act 1994 help GoZayaan raise $8.1M?')">How $8.1M was raised?</button>
+      <button class="sq-btn" onclick="askSuggested('What is the difference between GoZayaan\'s marketing partners and legal partners under the Partnership Act?')">Partner vs. legal partner?</button>
+      <button class="sq-btn" onclick="askSuggested('How does the Hometown App relate to the Sale of Goods Act 1930?')">Hometown App & law?</button>
+      <button class="sq-btn" onclick="askSuggested('What are GoZayaan\'s biggest legal risks and how can they be mitigated?')">Top legal risks?</button>
+    </div>
+    <div class="chat-history" id="chat-history">
+      <div class="chat-empty" id="chat-empty">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Ask anything about GoZayaan's legal journey
+      </div>
+    </div>
+    <div class="ama-input-row">
+      <textarea class="ama-input" id="ama-input" placeholder="e.g. How does the Contract Act govern B2B supplier agreements?" rows="1"
+        onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendAMA()}"
+        oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"></textarea>
+      <button class="ama-send" id="ama-send" onclick="sendAMA()">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="footer">GoZayaan · Legal Journey · Bangladesh Business Law</div>
+</div>
+
+<script>
+const C = [
+  { num:'01', lt:'var(--c1lt)', mid:'var(--c1mid)', accent:'var(--c1)', hex:'#185FA5' },
+  { num:'02', lt:'var(--c2lt)', mid:'var(--c2mid)', accent:'var(--c2)', hex:'#276B2A' },
+  { num:'03', lt:'var(--c3lt)', mid:'var(--c3mid)', accent:'var(--c3)', hex:'#5438B0' },
+  { num:'04', lt:'var(--c4lt)', mid:'var(--c4mid)', accent:'var(--c4)', hex:'#B84020' },
+  { num:'05', lt:'var(--c5lt)', mid:'var(--c5mid)', accent:'var(--c5)', hex:'#0F7A5A' },
+];
+
+const LAWS = [
+  {
+    title:'Contract Act 1872',
+    short:'Every booking is a legally enforceable agreement',
+    overview:'GoZayaan\'s entire business runs on contracts. When a customer books a flight, a contract is formed. When GoZayaan partners with an airline, that\'s a contract. The Contract Act 1872 is the operational engine — it governs every promise GoZayaan makes and every promise made to it. Under Section 10, a valid contract requires all 9 essential conditions, and GoZayaan satisfies every one of them.',
+    subs:[
+      {
+        icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>`,
+        title:'A. Types of contracts GoZayaan follows',
+        desc:'Express, implied, standard-form, e-contracts & agency',
+        answer:{
+          tag:'Contract Types',
+          title:'What types of contracts does GoZayaan use under the Act?',
+          intro:'GoZayaan operates through five types of contracts, each serving a distinct role. All 9 validity conditions — offer, acceptance, consideration, free consent, competent parties, lawful object, certainty, not void, and legal formalities — are satisfied across these contracts.',
+          points:[
+            {head:'Express contracts',text:'Formal written agreements with airlines (commission structure), Booking.com (1.2M+ hotel inventory), and 7 banking partners — Standard Chartered, City Bank, BRAC Bank, UCBL, EBL, Dhaka Bank, and LankaBangla Finance. All terms explicitly stated in writing.'},
+            {head:'Standard-form contracts',text:'GoZayaan\'s Terms & Conditions, refund policies, and cancellation clauses are pre-drafted and binding upon payment. Customers agree at checkout — no individual negotiation required, and this is legally valid under the Act.'},
+            {head:'E-contracts',text:'All online bookings are valid electronic contracts under Bangladesh\'s ICT Act. No physical signature is needed — clicking "Book Now" and completing payment constitutes legal acceptance under Sec. 10.'},
+            {head:'Implied contracts',text:'When GoZayaan lists available inventory, an implied duty arises to display only accurate and available options. If a room is shown as available but isn\'t, GoZayaan carries implied contractual liability.'},
+            {head:'Agency contracts (Sec. 182, 226)',text:'For most bookings, GoZayaan acts as agent of airlines and hotels. The principal remains liable for service delivery, while GoZayaan earns a commission. Contracts formed through GoZayaan are enforceable as if made directly with the principal.'},
+          ],
+          extras:[
+            {label:'All 9 conditions met?',val:'Yes — offer, acceptance, consideration, free consent, competent parties, lawful object, certainty, not void, legal formalities (ICT Act)'},
+            {label:'B2B contract example',val:'GoZayaan–Biman BSP weekly settlement: retains 4–7% commission, remits net fare within agreed window'},
+          ]
+        }
+      },
+      {
+        icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3m11 0h3a2 2 0 0 0 2-2v-3"/></svg>`,
+        title:'B. How GoZayaan implies the Contract Act',
+        desc:'Booking lifecycle — formation, agency, breach & remedy',
+        answer:{
+          tag:'Application of Law',
+          title:'How does GoZayaan imply the Contract Act 1872 in practice?',
+          intro:'Every stage of GoZayaan\'s booking process maps directly to Contract Act principles — from the moment a flight is listed to the moment a refund is issued.',
+          points:[
+            {head:'Offer (Sec. 2a)',text:'GoZayaan displays a flight or hotel price on its platform — a definite legal offer, capable of acceptance. Price, date, and inclusions must be clearly specified to satisfy Sec. 29 (certainty of terms).'},
+            {head:'Acceptance & consideration (Sec. 2b, 2d)',text:'The user clicks "Book Now" and completes payment. Acceptance is unambiguous; the payment in BDT is the lawful consideration. A binding contract is formed at this exact moment.'},
+            {head:'Agency chain (Sec. 182, 226)',text:'GoZayaan notifies the airline/hotel as principal. Contracts formed through GoZayaan are enforceable as if made directly with the principal. GoZayaan sits in the middle as a legally recognized intermediary.'},
+            {head:'"Pay in Cash" — implied contract',text:'GoZayaan\'s doorstep cash collection creates an implied contract — customer provides address, GoZayaan validates booking, payment is due at collection, booking auto-cancels if customer is unreachable. All implied terms; all enforceable.'},
+            {head:'Breach & remedy (Sec. 73)',text:'If a hotel partner cancels a confirmed booking, this is breach. The injured party may claim actual damages under Sec. 73. GoZayaan may also seek specific performance, rescission, or quantum meruit.'},
+          ],
+          extras:[
+            {label:'Free consent (Sec. 14)',val:'T&Cs and pricing shown transparently before payment — no coercion, fraud, or misrepresentation'},
+            {label:'Non-liability example',val:'Customer enters wrong passport number → denied boarding → GoZayaan not liable (customer\'s own breach of duty)'},
+          ]
+        }
+      },
+      {
+        icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`,
+        title:'C. Application — real GoZayaan scenarios',
+        desc:'Breach cases, customer duties, delivery obligations',
+        answer:{
+          tag:'Real Scenarios',
+          title:'How is the Contract Act applied in GoZayaan\'s real operations?',
+          intro:'Five practical scenarios where the Contract Act determines rights, duties, and legal outcomes — both for GoZayaan and its customers.',
+          points:[
+            {head:'Hotel cancels after confirmation',text:'Supplier commits anticipatory breach (Sec. 39). If GoZayaan failed to notify or remedy, it shares liability. Customer may claim full refund + compensation for consequential loss under Sec. 73.'},
+            {head:'Visa charges non-refundable',text:'GoZayaan declares visa processing charges non-refundable once submitted — a valid exclusion clause, disclosed pre-payment. Enforceable because the customer gave free, informed consent at checkout.'},
+            {head:'Ticket delivery delayed — fare increases',text:'GoZayaan promises a ticket in 30 minutes but delivers after 12 hours, by which time the fare rises. Breach of specific performance obligation — customer has a valid compensation claim for the consequential loss.'},
+            {head:'Customer obligations',text:'Customers carry contractual duties too: provide accurate personal information, make valid payment, follow cancellation timelines, and carry proper travel documents. Failing these releases GoZayaan from liability.'},
+            {head:'B2B airline commission dispute',text:'GoZayaan\'s formal bilateral contracts with airlines specify commission rates, booking authority, and settlement windows. Fully enforceable in Bangladeshi courts — disputes go through arbitration clauses first.'},
+          ],
+          extras:[
+            {label:'Breach remedies',val:'Damages (Sec. 73), specific performance, rescission, quantum meruit'},
+            {label:'Limitation clause',val:'GoZayaan\'s T&Cs cap liability for third-party provider failures — a valid standard-form exclusion under the Act'},
+          ]
+        }
+      }
+    ]
+  },
+  {
+    title:'Sale of Goods Act 1930',
+    short:'Consumer protection at the service delivery edge',
+    overview:'The Sale of Goods Act 1930 is not the central law governing GoZayaan\'s core business — GoZayaan primarily intermediates services, not movable goods. However, it applies critically at the consumer protection edge: e-tickets carry documentary value as "documents of entitlement," and GoZayaan\'s Hometown App directly fights fake tickets targeting Bangladesh\'s 7M+ migrant workers under this Act\'s implied conditions.',
+    subs:[
+      {
+        icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>`,
+        title:'A. Agreement to sell vs. sale contract',
+        desc:'Sec. 4 — how GoZayaan\'s bookings are classified',
+        answer:{
+          tag:'Contract of Sale',
+          title:'What sale agreements and contracts does GoZayaan operate under?',
+          intro:'The Sale of Goods Act 1930 distinguishes a "Sale" (immediate transfer) from an "Agreement to Sell" (future transfer). Both apply to different GoZayaan products, creating different obligations.',
+          points:[
+            {head:'Contract of sale — instant tickets',text:'When GoZayaan sells an immediately issued e-ticket or hotel voucher, it constitutes a contract of sale under Sec. 4. The "goods" are the documentary entitlement — the booking right — transferring to the buyer upon payment confirmation.'},
+            {head:'Agreement to sell — advance bookings',text:'When a customer books a hotel 3 months ahead, the transfer of the service entitlement is a future event — an "Agreement to Sell" under Sec. 4(3). GoZayaan holds the obligation to ensure delivery when the date arrives.'},
+            {head:'Implied condition of fitness (Sec. 16)',text:'GoZayaan must ensure the ticket is valid, the hotel is available, and the tour package delivers what was described. If a hotel\'s actual rating is lower than listed, GoZayaan has breached this statutory implied condition.'},
+            {head:'Pay-at-property option',text:'GoZayaan\'s pay-at-property option uniquely separates the contract of sale (booking) from delivery (check-in). Customer owns the booking right but service delivery is future — a distinct Sale of Goods e-commerce scenario.'},
+            {head:'Back-office procurement',text:'GoZayaan operates experience centers in Dhaka and Chittagong. All procurement of office supplies and equipment falls squarely within the Sale of Goods Act — conditions of quality, seller\'s warranty, and property transfer rules all apply.'},
+          ],
+          extras:[
+            {label:'Key legal nuance',val:'GoZayaan primarily intermediates services — Sale of Goods applies at the edge, not the core of the OTA model'},
+            {label:'Implied warranty (Sec. 14)',val:'Customer must have "quiet enjoyment" of their booking — no disturbance of possession after confirmation'},
+          ]
+        }
+      },
+      {
+        icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
+        title:'B. How GoZayaan implies the Sale of Goods Act',
+        desc:'Intermediary role, Sec. 16 fitness, migrant protection',
+        answer:{
+          tag:'Implied Application',
+          title:'How does GoZayaan imply and apply the Sale of Goods Act 1930?',
+          intro:'GoZayaan acts as an intermediary reseller — sourcing travel inventory from suppliers and delivering it to consumers, creating a legal chain of obligations under Sale of Goods principles.',
+          points:[
+            {head:'Intermediary reseller chain',text:'Suppliers must deliver exactly what GoZayaan\'s platform describes. GoZayaan owes that same standard to consumers. If the product doesn\'t match the description, liability flows back through the chain.'},
+            {head:'Implied fitness (Sec. 16)',text:'Every ticket sold by GoZayaan must be genuine, valid, and usable on the stated date. Every hotel listed must be available. This is a statutory implied condition — breach entitles the buyer to reject and claim damages.'},
+            {head:'Hometown App — migrant worker protection',text:'Bangladesh has 7M+ migrant workers vulnerable to fake ticket scams. GoZayaan\'s Hometown App combats this directly — a Sale of Goods consumer protection application. Every ticket must satisfy implied condition of title and validity (Sec. 12).'},
+            {head:'Refund mechanism',text:'GoZayaan\'s refund and date-change policies fulfil the buyer\'s right of remedy for non-conforming goods. If a hotel voucher doesn\'t match its description, the customer is legally entitled to a remedy under the Act.'},
+          ],
+          extras:[
+            {label:'Caveat emptor (Sec. 16)',val:'Tempered by GoZayaan\'s platform descriptions — the more specific the listing, the greater GoZayaan\'s duty to ensure accuracy'},
+            {label:'Hometown App target',val:'7M+ Bangladeshi migrant workers protected from predatory fake ticket sellers and money changers'},
+          ]
+        }
+      },
+      {
+        icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+        title:'C. Application — real GoZayaan scenarios',
+        desc:'Misrepresentation, fake tickets, refund rights',
+        answer:{
+          tag:'Real Scenarios',
+          title:'How is the Sale of Goods Act applied in GoZayaan\'s real operations?',
+          intro:'Four key scenarios where the Sale of Goods Act determines GoZayaan\'s legal exposure and consumer obligations:',
+          points:[
+            {head:'Hotel misdescribed — lower rating delivered',text:'Customer books 4-star hotel but arrives to 2-star property. Implied condition of fitness (Sec. 16) is breached. GoZayaan carries liability for the misrepresentation even if the hotel was at fault — GoZayaan listed it, GoZayaan is responsible to the consumer.'},
+            {head:'Fake or duplicate ticket sold',text:'If a flight ticket sold through GoZayaan is found invalid or duplicated, the implied condition of title (Sec. 12) is breached. Full refund is mandatory; GoZayaan has recourse against the fraudulent supplier.'},
+            {head:'Tour guide absent from booked package',text:'Customer\'s tour package explicitly includes a guide but none appears. This is breach of condition precedent. The buyer may reject the package and claim a full refund.'},
+            {head:'0% EMI package — hotel changes price after booking',text:'Price was agreed at contract formation — this is an Agreement to Sell with a fixed price. A unilateral price change by the hotel is breach. Under Sec. 4, the original agreed price remains enforceable by the customer.'},
+          ],
+          extras:[
+            {label:'Consumer remedy',val:'Reject non-conforming goods + claim damages, or accept and claim price reduction proportional to the shortfall'},
+            {label:'GoZayaan\'s recourse',val:'Against the supplier/hotel that caused the breach, using its B2B supply agreements governed by the Contract Act'},
+          ]
+        }
+      }
+    ]
+  },
+  {
+    title:'Negotiable Instruments Act 1881',
+    short:'From bKash to bank cheques — disciplined payments',
+    overview:'The Negotiable Instruments Act 1881 governs cheques, promissory notes, and bills of exchange. For GoZayaan, this covers both customer-facing digital payments (bKash, Nagad, cards, EMI) and B2B settlement instruments (cheques to suppliers, SWIFT transfers, promissory notes for trade credit). GoZayaan was the first Bangladeshi OTA to accept bKash and local Taka card payments — a first-mover advantage built on financial engineering and NI Act compliance.',
+    subs:[
+      {
+        icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>`,
+        title:'A. What transactions GoZayaan follows',
+        desc:'MFS, EMI, cheques, promissory notes, SWIFT',
+        answer:{
+          tag:'Transaction Types',
+          title:'What payment transactions does GoZayaan follow under the NI Act?',
+          intro:'GoZayaan\'s payment ecosystem spans two layers — consumer-facing digital payments and B2B instrument-based settlements — covering the full breadth of the NI Act 1881.',
+          points:[
+            {head:'Mobile Financial Services (MFS)',text:'GoZayaan accepts bKash, Nagad, Upay, Rocket, and Tap. Bangladesh has 237 million registered MFS accounts. GoZayaan was the first BD OTA to integrate these — breaking the credit card barrier. Without MFS, GoZayaan would be inaccessible to most Bangladeshis.'},
+            {head:'0% EMI credit instrument',text:'GoZayaan\'s EMI facility (min. BDT 5,000) with 7 partner banks is a structured credit instrument. The bank absorbs cost of capital; GoZayaan receives full booking value upfront; the customer repays in installments. This drove an 82.45% increase in international flight bookings.'},
+            {head:'Cheques to suppliers (Sec. 6)',text:'GoZayaan settles with airlines via BSP weekly cycle — retaining its 4–7% commission and remitting the net fare by cheque or bank transfer. If a cheque bounces (Sec. 138), criminal liability arises.'},
+            {head:'Promissory notes (Sec. 4)',text:'When a logistics provider or hotel delivers service before receiving payment, GoZayaan may issue a written promissory note — a legal promise to pay a specified amount on a future date. Recognized under the NI Act; protects the supplier.'},
+            {head:'"Pay in Cash" doorstep service',text:'GoZayaan\'s nationwide doorstep cash collection creates a paper-trail transaction — a receipt instrument documenting the payment obligation. Available across all of Bangladesh; requires 48 hours advance booking.'},
+          ],
+          extras:[
+            {label:'First mover advantage',val:'First BD OTA to accept bKash and local Taka debit card — existential for reaching Bangladesh\'s underbanked majority'},
+            {label:'bKash cashback campaigns',val:'Up to BDT 4,000 cashback per transaction — documented promotional MFS flows regulated as payment instruments'},
+          ]
+        }
+      },
+      {
+        icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>`,
+        title:'B. How GoZayaan implies the NI Act',
+        desc:'Sec. 138 liability, BTB compliance, corporate discipline',
+        answer:{
+          tag:'Implied Application',
+          title:'How does GoZayaan imply and apply the Negotiable Instruments Act 1881?',
+          intro:'The NI Act matters for GoZayaan across three layers: payment discipline, corporate officer liability, and banking compliance for BTB regulatory requirements.',
+          points:[
+            {head:'Cheque dishonour liability (Sec. 138, 140)',text:'If GoZayaan issues a cheque to a supplier that bounces due to insufficient funds, this is a criminal offence under Sec. 138. Under Sec. 140, responsible corporate officers — directors or the CFO — may face personal criminal liability. Strong incentive for rigorous treasury management.'},
+            {head:'Company name on instruments',text:'GoZayaan Ltd. must state its full company name on all cheques, bills of exchange, promissory notes, and orders for money. This links the NI Act directly to the Companies Act — instrument discipline is also corporate governance discipline.'},
+            {head:'BTB banking compliance',text:'The Bangladesh Tourism Board requires GoZayaan to maintain BDT 10 lakh in a scheduled bank, pay a BDT 3 lakh security deposit, and submit annual bank statements at renewal. Cheque integrity and documented financial transactions directly impact BTB compliance.'},
+            {head:'Bills of exchange (Sec. 5)',text:'For large B2B transactions, major hotel chains or international airlines may draw a bill of exchange on GoZayaan requiring payment by a specified date. This creates legal proof of debt. GoZayaan\'s acceptance binds it to pay on that date.'},
+          ],
+          extras:[
+            {label:'Payment flow',val:'Customer → GoZayaan platform → Bank account → Supplier payment → Service delivery — all steps legally documented'},
+            {label:'BD Bank PSR 2014',val:'MFS payments also governed by Bangladesh Bank\'s Payment Systems Regulations 2014, layered on top of NI Act framework'},
+          ]
+        }
+      },
+      {
+        icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>`,
+        title:'C. Application — real GoZayaan scenarios',
+        desc:'EMI flows, dishonoured cheques, SWIFT, bKash',
+        answer:{
+          tag:'Real Scenarios',
+          title:'How is the NI Act applied in GoZayaan\'s real operations?',
+          intro:'Four practical scenarios where the Negotiable Instruments Act determines GoZayaan\'s legal obligations and financial discipline:',
+          points:[
+            {head:'Trust Bank EMI — structured instrument flow',text:'Customer selects BDT 50,000 flight package → chooses 0% EMI → Trust Bank card approved in real-time → GoZayaan receives full booking value upfront → customer repays bank in installments → Trust Bank absorbs cost of capital. A structured financial instrument arrangement under the NI Act.'},
+            {head:'bKash payment integration',text:'Customer pays via bKash PIN → GoZayaan\'s API invoked → funds debited from bKash wallet → GoZayaan receives settlement → booking confirmed instantly. All documented as a legal MFS transaction — traceable and enforceable as an electronic payment instrument.'},
+            {head:'Supplier cheque — dishonour risk',text:'If GoZayaan\'s treasury management fails and a supplier cheque bounces, it faces: (1) criminal case under Sec. 138; (2) civil claim + interest from supplier; (3) possible Sec. 140 personal liability for the signing director; (4) BTB concern. Hence GoZayaan maintains redundant banking relationships.'},
+            {head:'FindMyAdventure acquisition — SWIFT',text:'GoZayaan\'s 2022 acquisition of Pakistan\'s FindMyAdventure involved cross-border SWIFT bank transfers — international negotiable instrument flows governed by NI Act principles, Bangladesh Bank foreign exchange regulations, and Pakistan\'s banking laws simultaneously.'},
+          ],
+          extras:[
+            {label:'Redundancy policy',val:'GoZayaan maintains 2+ payment providers to prevent system downtime from blocking revenue during peak Eid travel season'},
+            {label:'Key corporate rule',val:'Never issue a cheque without confirming bank balance — Sec. 138 creates criminal, civil, and regulatory consequences simultaneously'},
+          ]
+        }
+      }
+    ]
+  },
+  {
+    title:'Companies Act 1994',
+    short:'The legal identity that unlocked $8.1M in investment',
+    overview:'The Companies Act 1994 is the constitutional backbone of GoZayaan\'s existence. Registered as GoZayaan Limited — a Private Limited Company — under the RJSC (DBID: 819582297), GoZayaan gained limited liability, a legal identity, governance structure, and investor credibility. Without this Act, GoZayaan could not have incorporated, raised investment, or executed Bangladesh\'s first cross-border travel-tech acquisition.',
+    subs:[
+      {
+        icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
+        title:'A. How GoZayaan was incorporated',
+        desc:'Private Ltd. structure, RJSC, MoA, AoA, stakeholders',
+        answer:{
+          tag:'Incorporation',
+          title:'How was GoZayaan incorporated and what structure does it use?',
+          intro:'GoZayaan is registered as a Private Limited Company under the Companies Act 1994, with RJSC as the regulatory authority. This structure was chosen deliberately — it offers limited liability, a formal governance framework, and the ability to issue shares to investors.',
+          points:[
+            {head:'Private Limited Company (Sec. 2q)',text:'GoZayaan qualifies as a private company by: restricting share transfer (board approval required), prohibiting public share subscription, and limiting its member count. This protects founders\' control while attracting institutional investors with defined governance rights.'},
+            {head:'Memorandum of Association (Sec. 6)',text:'Filed with RJSC. Defines GoZayaan\'s legal name, registered office in Dhaka, objects clause (OTA services, tech platform, tour operations), and liability (limited to share capital). This is GoZayaan\'s public legal identity document.'},
+            {head:'Articles of Association (Sec. 16)',text:'Governs internal affairs: share classes and transfer rules, director appointment and powers, shareholder voting rights, dividend policies, and AGM procedures. Each investment round required AoA amendments to reflect new shareholders\' rights.'},
+            {head:'Corporate hierarchy',text:'RJSC sits at the top as regulator. The Board — OS Ventures, BRAC, Wavemaker Partners, 1982 Ventures, Nordstar — governs strategy. Ridwan Hafiz (BUET Computer Engineering graduate) serves as Founder & CEO, with Technology, Finance, and Service Delivery divisions.'},
+          ],
+          extras:[
+            {label:'RJSC registration',val:'DBID: 819582297, Dhaka — GoZayaan Limited, Private Limited Company'},
+            {label:'BTB prerequisite',val:'Companies Act registration is a mandatory prerequisite for Bangladesh Tourism Board tour operator registration'},
+          ]
+        }
+      },
+      {
+        icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>`,
+        title:'B. How GoZayaan implies the Companies Act',
+        desc:'$8.1M funding, share issuance, annual compliance',
+        answer:{
+          tag:'Implied Application',
+          title:'How does GoZayaan imply and apply the Companies Act 1994?',
+          intro:'The Companies Act is not a one-time registration event — it is a continuous governance framework that shaped every major GoZayaan milestone from startup to success.',
+          points:[
+            {head:'2017 incorporation — creating a legal person',text:'Filing the MoA and AoA with RJSC gave GoZayaan legal personhood — it could now enter contracts, open bank accounts, sue and be sued, and own property. Limited liability meant founders\' personal assets were protected from business debts.'},
+            {head:'$8.1M across 4 funding rounds',text:'Every investment required share issuance under Sec. 151–160. OS Ventures, BRAC, Wavemaker Partners, 1982 Ventures, Nordstar, and DST Global all received GoZayaan Ltd. shares in exchange for capital. Venture capital invests in legally structured entities with shares and governance rights — not loose ideas.'},
+            {head:'Annual compliance (Sec. 36, 81)',text:'GoZayaan must hold an AGM within 18 months of incorporation and annually thereafter. It must file annual returns with RJSC — including audited accounts, updated shareholder registers, and director information. Failure creates penalties and can result in being struck off.'},
+            {head:'Company name on instruments',text:'Under Sec. 174, GoZayaan must state its company name on all bills of exchange, promissory notes, cheques, and orders for money. This connects the Companies Act directly to the NI Act — corporate identity must appear on every financial instrument.'},
+          ],
+          extras:[
+            {label:'Transformation insight',val:'Companies Act turned GoZayaan from a travel idea into an investable, governable, scalable legal person — the single most important legal milestone'},
+            {label:'Compliance calendar',val:'Annual return + AGM + audited accounts + RJSC updates = ongoing corporate discipline required every year'},
+          ]
+        }
+      },
+      {
+        icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`,
+        title:'C. Application — investment rounds & acquisition',
+        desc:'Seed rounds, cross-border acquisition, governance',
+        answer:{
+          tag:'Real Scenarios',
+          title:'How is the Companies Act applied in GoZayaan\'s real operations?',
+          intro:'Four landmark applications of the Companies Act in GoZayaan\'s growth from startup to success:',
+          points:[
+            {head:'2021 seed round — $2.6M (Wavemaker-led)',text:'Wavemaker Partners, Ratio Ventures, 1982 VC, Iterative, Century Oak Capital, and Airbnb executives invested in GoZayaan. Each required: board resolution authorizing share issuance, RJSC filing updating the shareholder register, and AoA amendment reflecting investor governance rights.'},
+            {head:'2022 Pakistan acquisition — FindMyAdventure',text:'Bangladesh\'s first cross-border travel-tech acquisition. Backed by Nordstar Partners, DST Global\'s Saurabh Gupta, and PAYBACK founder Alexander Rittweger. Required: board resolution, share-for-share deal structure, subsidiary governance under both Bangladeshi and Pakistani company laws, and regulatory approvals in both jurisdictions.'},
+            {head:'BTB registration — ongoing Companies Act link',text:'GoZayaan\'s BTB registration (valid until November 2028) as a tour operator requires proof of incorporation as GoZayaan Limited. The BTB checks RJSC registration status, annual return compliance, and registered office existence — corporate compliance and tourism regulation are directly linked.'},
+            {head:'Hometown App expansion — corporate objects',text:'GoZayaan\'s Hometown App and its evolution toward neobank services for the 7M+ Bangladeshi diaspora required that GoZayaan\'s MoA objects clause be broad enough to authorize these activities — expanding mandate requires formal corporate action.'},
+          ],
+          extras:[
+            {label:'Total funding breakdown',val:'OS Ventures + BRAC + Wavemaker + 1982 Ventures + Nordstar + DST Global = $8.1M across 4 rounds'},
+            {label:'Legal lesson',val:'Each acquisition or funding round is primarily a Companies Act event — not just a business milestone'},
+          ]
+        }
+      }
+    ]
+  },
+  {
+    title:'Partnership Act 1932',
+    short:'15+ strategic alliances powering GoZayaan\'s ecosystem',
+    overview:'GoZayaan is a Private Limited Company — not a partnership firm. But the Partnership Act 1932 is highly relevant in two ways: (1) GoZayaan\'s extensive strategic alliances mirror partnership principles of mutual obligation and profit-sharing; and (2) Many of GoZayaan\'s tourism-ecosystem suppliers are themselves partnership firms, making verification of authority, registration, and enforceability a real compliance issue under this Act.',
+    subs:[
+      {
+        icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+        title:'A. How GoZayaan makes partnerships',
+        desc:'Alliance types, stakeholders, BTB supplier ecosystem',
+        answer:{
+          tag:'Partnership Structure',
+          title:'How does GoZayaan structure its partnerships under the Act?',
+          intro:'GoZayaan\'s business model is built on legally structured commercial alliances. While not formal partnerships under Sec. 4, these alliances operate on Partnership Act principles of mutual obligation, defined duties, and agreed revenue-sharing.',
+          points:[
+            {head:'7 banking alliances',text:'Standard Chartered, City Bank, BRAC Bank, UCBL, EBL, Dhaka Bank, and LankaBangla Finance are co-branded 0% EMI partners. Each arrangement has defined revenue-sharing terms, mutual obligations (bank carries credit risk; GoZayaan carries merchant fulfilment), and co-branded customer acquisition duties.'},
+            {head:'5 MFS alliances',text:'bKash (50M+ users), Nagad (2nd largest BD MFS), Rocket, Tap, and Upay are integrated into GoZayaan\'s payment stack. Cashback campaigns (up to BDT 4,000 per transaction) create documented promotional obligations with defined mutual benefits — mirroring Sec. 9 mutual obligation principles.'},
+            {head:'Booking.com — first in Bangladesh',text:'GoZayaan was the first Bangladeshi OTA to partner with Booking.com, enabling Taka-denominated bookings of 1.2M+ global hotels. This mutual agency arrangement — each party acts for the other\'s benefit within a defined scope — mirrors the Partnership Act\'s agency principles (Sec. 18).'},
+            {head:'Supplier firms as partnership entities',text:'GoZayaan\'s critical Partnership Act exposure is with local tour operators and hotels that are legally registered partnership firms. GoZayaan must verify: (1) who has authority to sign (Sec. 19); (2) whether the firm is registered (Sec. 69); and (3) whether the firm remains intact (Sec. 40–43 dissolution).'},
+          ],
+          extras:[
+            {label:'BTB partnership disclosure',val:'Bangladesh Tourism Board requires applicants to declare whether their institution is partnership-owned and provide the partnership deed'},
+            {label:'Marketing vs. legal distinction',val:'GoZayaan labels bKash and Grameenphone as "partners" commercially — but legally these are contractual collaborations, not partnerships under Sec. 4'},
+          ]
+        }
+      },
+      {
+        icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>`,
+        title:'B. How GoZayaan implies the Partnership Act',
+        desc:'Sec. 4, 18, 19, 69 — authority, registration, liability',
+        answer:{
+          tag:'Implied Application',
+          title:'How does GoZayaan imply and apply the Partnership Act 1932?',
+          intro:'The Partnership Act creates both opportunities and risks for GoZayaan — primarily around supplier relationships in Bangladesh\'s fragmented tourism ecosystem.',
+          points:[
+            {head:'Sec. 4 — definition of partnership',text:'GoZayaan uses this section to draw a critical line: its commercial alliances with banks and MFS providers are not partnerships in the legal sense (no profit-sharing in a commonly carried business). This distinction matters for tax treatment, liability allocation, and contract enforceability.'},
+            {head:'Sec. 18 — partner as agent of firm',text:'When GoZayaan contracts with a tour operator that is a partnership firm, any partner of that firm can bind it in the ordinary course of business. A junior partner can make a commitment that binds all partners — GoZayaan must understand this before signing.'},
+            {head:'Sec. 19 — implied authority',text:'Partners have implied authority to make bookings, commitments, and price agreements on behalf of their firm. GoZayaan\'s booking confirmation legally binds the supplier firm — including all its partners — even if only one partner communicated with GoZayaan.'},
+            {head:'Sec. 69 — bar on unregistered firms',text:'Unregistered partnership firms cannot enforce contracts in court. If GoZayaan contracts with an unregistered tour operator, GoZayaan retains its right to sue — but the firm cannot counter-sue. GoZayaan must verify BTB and trade registration of all supplier firms before signing.'},
+            {head:'Sec. 25 — joint and several liability',text:'If a partner-operated hotel breaches its contract with GoZayaan, all partners are jointly and severally liable. GoZayaan can sue any one partner for the full amount of loss — a strong enforcement position in Bangladesh\'s fragmented supplier market.'},
+          ],
+          extras:[
+            {label:'Sec. 40–43 dissolution risk',val:'If a key supplier partnership firm dissolves, its contract with GoZayaan may automatically terminate — requiring multi-supplier contracts per destination'},
+            {label:'Compliance requirement',val:'Verify registration status of all supplier firms before signing large contracts — unregistered firms are enforcement dead ends'},
+          ]
+        }
+      },
+      {
+        icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>`,
+        title:'C. Application — alliances enabling GoZayaan\'s scaling',
+        desc:'Asset-light model, MFS inclusion, payment partnerships',
+        answer:{
+          tag:'Real Scenarios',
+          title:'How is the Partnership Act applied to GoZayaan\'s strategic alliances?',
+          intro:'GoZayaan\'s partnership network is its competitive moat — enabling asset-light scaling, payment inclusion, and distribution reach across Bangladesh and beyond.',
+          points:[
+            {head:'Biman Bangladesh — IATA agency relationship',text:'GoZayaan accesses Biman\'s GDS as an IATA-accredited sub-agent — retaining 4–7% commission and remitting net fare within the BSP weekly settlement window. Defined authority, defined revenue-sharing, and defined obligations — all Partnership Act principles applied.'},
+            {head:'Trust Bank EMI — co-marketing alliance',text:'Trust Bank lists GoZayaan as a discount partner: Biman 10%, US-Bangla 7%, Air Astra 7%, Novoair 6%, domestic hotels up to 65%. After launching 0% EMI, GoZayaan\'s international flight bookings rose 82.45%. The bank carries credit risk; GoZayaan carries fulfilment obligation — mutual obligations as Partnership Act principles.'},
+            {head:'bKash integration — existential alliance',text:'Bangladesh has 37% internet penetration but significantly lower credit card penetration. The bKash partnership is existential — without it, most of GoZayaan\'s addressable market cannot pay. Customer pays via bKash PIN → GoZayaan receives settlement → booking confirmed instantly.'},
+            {head:'Asset-light expansion model',text:'GoZayaan serves 500,000+ active monthly users without owning a single hotel room or aircraft seat. 700,000+ hotels, 3 domestic airlines, and 400+ domestic hotels are accessible through legally structured alliance agreements — partnership principles enabling capital-efficient, legally enforceable scaling.'},
+          ],
+          extras:[
+            {label:'Full partner network',val:'7 banks + 5 MFS providers + Booking.com + 3 domestic airlines + global GDS + 400+ domestic hotels + 700,000+ international hotels'},
+            {label:'Asset-light principle',val:'All through legally structured alliance agreements — not asset ownership. Partnership principles enable capital-efficient scaling.'},
+          ]
+        }
+      }
+    ]
+  }
+];
+
+const TAKEAWAYS = [
+  { svg:`<svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>`, head:'Law is GoZayaan\'s infrastructure, not its obstacle', body:'Every major GoZayaan success — the $8.1M in investment, the Booking.com partnership (first in Bangladesh), the Pakistan acquisition — required legal structure first. The Companies Act made GoZayaan investable. The Contract Act made it trustworthy. The NI Act made it financially disciplined.' },
+  { svg:`<svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`, head:'The five laws form one integrated system', body:'A single booking involves the Contract Act (formation), the NI Act (payment), the Sale of Goods Act (delivery quality), the Partnership Act (supplier authority), and the Companies Act (entity capacity) — all simultaneously. They cannot be understood in isolation.' },
+  { svg:`<svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9z"/><path d="M3 9l2.45-4.9A2 2 0 0 1 7.24 3h9.52a2 2 0 0 1 1.8 1.1L21 9"/><path d="M12 3v6"/></svg>`, head:'Bangladesh\'s legal context is unique and specific', body:'GoZayaan operates in a hybrid economy: 237M MFS accounts, very low credit card penetration, 7M+ migrant workers vulnerable to fake tickets, and a BTB regulatory framework requiring bank deposits, security bonds, and annual reporting. These Bangladeshi realities shaped which laws matter most.' },
+  { svg:`<svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>`, head:'Legal literacy creates competitive advantage', body:'GoZayaan was the first BD OTA to accept bKash (financial engineering + NI Act), the first to partner with Booking.com (contract + partnership law), and Bangladesh\'s first cross-border OTA acquirer (Companies Act). Each first-mover advantage had legal knowledge at its core.' },
+  { svg:`<svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`, head:'Risk management is a legal function', body:'GoZayaan\'s biggest operational risks — supplier default, cheque dishonour (Sec. 138), unregistered firm authority disputes (Sec. 69), MFS settlement failure, RJSC non-compliance — are all legal risks requiring legal solutions, not just operational ones.' },
+];
+
+let history = [];
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+}
+
+function updateNav() {
+  const nb = document.getElementById('nav-bar');
+  const bc = document.getElementById('breadcrumb');
+  if (history.length === 0) { nb.style.display = 'none'; return; }
+  nb.style.display = 'flex';
+  bc.innerHTML = `<span onclick="goHome()">Home</span><span class="sep">›</span>`;
+  history.forEach((h, i) => {
+    if (i < history.length - 1) {
+      bc.innerHTML += `<span onclick="goToHistory(${i})">${h.label}</span><span class="sep">›</span>`;
+    } else {
+      bc.innerHTML += `<span class="active">${h.label}</span>`;
+    }
+  });
+}
+
+function goHome() { history = []; updateNav(); showScreen('home'); }
+function goBack() {
+  history.pop();
+  if (history.length === 0) { goHome(); return; }
+  updateNav(); showScreen(history[history.length-1].screen);
+}
+function goToHistory(idx) {
+  history = history.slice(0, idx+1);
+  updateNav(); showScreen(history[idx].screen);
+}
+
+// Build home list
+const lawList = document.getElementById('law-list');
+LAWS.forEach((law, i) => {
+  const c = C[i];
+  const d = document.createElement('div');
+  d.className = 'law-card';
+  d.innerHTML = `
+    <div class="law-num" style="background:${c.lt};color:${c.accent}">${c.num}</div>
+    <div class="law-info">
+      <div class="law-title">${law.title}</div>
+      <div class="law-sub">${law.short}</div>
+    </div>
+    <div class="law-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></div>
+  `;
+  d.onclick = () => showLaw(i);
+  lawList.appendChild(d);
+});
+
+// Build takeaway items
+const tiEl = document.getElementById('takeaway-items');
+TAKEAWAYS.forEach((t, i) => {
+  const d = document.createElement('div');
+  d.className = 'takeaway-item';
+  d.innerHTML = `
+    <div class="ti-icon">${t.svg}</div>
+    <div>
+      <div class="ti-head">${i+1}. ${t.head}</div>
+      <div class="ti-body">${t.body}</div>
+    </div>
+  `;
+  tiEl.appendChild(d);
+});
+
+function showLaw(i) {
+  const law = LAWS[i]; const c = C[i];
+  history = [{label: law.title, screen:'law'}];
+  updateNav();
+  document.getElementById('law-overview').innerHTML = `
+    <div class="law-ov-tag" style="background:${c.lt};color:${c.accent}">Law ${c.num}</div>
+    <div class="law-ov-title">${law.title}</div>
+    <div class="law-ov-body">${law.overview}</div>
+  `;
+  const sl = document.getElementById('sub-list');
+  sl.innerHTML = '';
+  law.subs.forEach((s, j) => {
+    const d = document.createElement('div');
+    d.className = 'sub-card';
+    d.innerHTML = `
+      <div class="sub-icon" style="background:${c.lt}">${s.icon.replace('stroke="currentColor"', `stroke="${c.hex}"`)}</div>
+      <div class="sub-info">
+        <div class="sub-title">${s.title}</div>
+        <div class="sub-desc">${s.desc}</div>
+      </div>
+      <div class="sub-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></div>
+    `;
+    d.onclick = () => showSub(i, j);
+    sl.appendChild(d);
+  });
+  showScreen('law');
+}
+
+function showSub(li, si) {
+  const law = LAWS[li]; const sub = law.subs[si]; const a = sub.answer; const c = C[li];
+  history = [{label: law.title, screen:'law'}, {label: sub.title, screen:'sub'}];
+  updateNav();
+  const pts = a.points.map((p, idx) => `
+    <div class="point-item">
+      <div class="point-marker" style="background:${c.lt};color:${c.accent}">${idx+1}</div>
+      <div>
+        <div class="point-head">${p.head}</div>
+        <div class="point-text">${p.text}</div>
+      </div>
+    </div>
+  `).join('');
+  const extras = a.extras ? `<hr class="extras-divider"><div class="extras-grid">${a.extras.map(e=>`
+    <div class="extra-block">
+      <div class="extra-label">${e.label}</div>
+      <div class="extra-val">${e.val}</div>
+    </div>`).join('')}</div>` : '';
+  document.getElementById('answer-wrap').innerHTML = `
+    <div class="answer-tag" style="background:${c.lt};color:${c.accent}">${a.tag}</div>
+    <div class="answer-title">${a.title}</div>
+    <div class="answer-intro">${a.intro}</div>
+    <div class="points-list">${pts}</div>
+    ${extras}
+  `;
+  showScreen('sub');
+}
+
+function showTakeaways() {
+  history = [{label:'Key Takeaways', screen:'takeaways'}];
+  updateNav(); showScreen('takeaways');
+}
+
+// ── AMA ─────────────────────────────────────────────────────────
+const AMA_CONTEXT = `You are a legal education AI assistant for a university business law project about GoZayaan — Bangladesh's leading Online Travel Agency (OTA), founded August 2017, registered as GoZayaan Limited (Private Ltd. Co., RJSC DBID 819582297), total funding $8.1M across 4 rounds, BTB registered valid until November 2028, 500,000+ active monthly users.
+
+The project covers exactly five Bangladeshi business laws and how GoZayaan follows them:
+
+1. CONTRACT ACT 1872: All 9 validity conditions met (offer=listing price, acceptance=Book Now click + payment, consideration=BDT payment, free consent=T&Cs shown pre-payment Sec.14, competent parties=RJSC registered entity Sec.11, lawful object, certainty Sec.29, not void Sec.26-30, ICT Act e-contract formality). GoZayaan uses: express contracts (with 7 banks: Standard Chartered, City Bank, BRAC Bank, UCBL, EBL, Dhaka Bank, LankaBangla Finance), standard-form contracts (T&Cs, refund policy), e-contracts (all online bookings valid under ICT Act), implied contracts (duty to display only available inventory), agency contracts (Sec.182 & 226: GoZayaan acts as agent of airlines/hotels, earns 4-7% BSP commission). Pay-in-Cash doorstep collection = implied contract. Breach remedies: damages (Sec.73), specific performance, rescission, quantum meruit. Agency chain: GoZayaan → notifies airline/hotel as principal.
+
+2. SALE OF GOODS ACT 1930: NOT the central law — GoZayaan intermediates services not movable goods. Applies at consumer protection edge. Contract of sale (Sec.4) = instant e-ticket/voucher. Agreement to Sell (Sec.4(3)) = advance bookings (future delivery). Implied condition of fitness (Sec.16) = ticket must be valid, hotel must be available. Implied warranty of quiet enjoyment (Sec.14). Pay-at-property separates contract from delivery. Back-office procurement at Dhaka + Chittagong experience centers = full Act applies. Hometown App: fights fake ticket scams for 7M+ Bangladeshi migrant workers — every ticket must satisfy implied condition of title and validity (Sec.12). Refund mechanism = buyer's right of remedy for non-conforming goods. Caveat emptor (Sec.16) tempered by GoZayaan's specific platform descriptions.
+
+3. NEGOTIABLE INSTRUMENTS ACT 1881: GoZayaan was FIRST Bangladeshi OTA to accept bKash and local Taka debit card. Payment ecosystem: MFS (bKash 50M+ users, Nagad, Rocket, Tap, Upay), 0% EMI with 7 banks (min BDT 5,000; Trust Bank partnership drove 82.45% rise in international flight bookings), local Taka debit/credit cards, cheques to suppliers (Sec.6, BSP weekly settlement), promissory notes (Sec.4, when suppliers deliver before payment), bills of exchange (Sec.5, large hotel chains), SWIFT (cross-border FindMyAdventure acquisition), doorstep cash collection. Sec.138: criminal offence if cheque bounces. Sec.140: personal criminal liability for directors/CFO. BTB compliance: GoZayaan must maintain BDT 10 lakh in scheduled bank, pay BDT 3 lakh security deposit, submit annual bank statements. Company name on instruments (Sec.174 Companies Act link). bKash cashback campaigns up to BDT 4,000 per transaction.
+
+4. PARTNERSHIP ACT 1932: GoZayaan is a Private Ltd. Company — NOT a partnership firm. Act applies through: (a) commercial alliances mirroring partnership principles; (b) supplier firms that ARE partnership firms. Critical sections: Sec.4 (GoZayaan's alliances with banks/MFS are NOT partnerships — no profit-sharing in commonly carried business), Sec.18 (partner as agent of firm — any partner of supplier firm can bind it), Sec.19 (implied authority — partners can make bookings and price commitments binding entire firm), Sec.25 (joint and several liability — GoZayaan can sue any one partner for full loss), Sec.69 (unregistered firm bar — unregistered firms cannot sue in court; GoZayaan must verify BTB/trade registration), Sec.40-43 (dissolution — contracts may auto-terminate). Alliance network: 7 banks (Standard Chartered, City Bank, BRAC Bank, UCBL, EBL, Dhaka Bank, LankaBangla Finance), 5 MFS (bKash, Nagad, Rocket, Tap, Upay), Booking.com (first BD OTA, 1.2M+ hotels, Taka-denominated), domestic airlines (Biman Bangladesh, Novoair, US-Bangla), international airlines via GDS, 400+ domestic hotels, 700,000+ international hotels. Asset-light model: 500,000+ users without owning rooms/seats.
+
+5. COMPANIES ACT 1994: Constitutional backbone. GoZayaan = Private Limited Company under RJSC. Private company (Sec.2q): restricts share transfer, no public share invitation. MoA (Sec.6): name, registered office Dhaka, objects clause (OTA/travel/tech), limited liability. AoA (Sec.16): share classes, director powers, shareholder voting, AGM rules, dividend policies. Annual compliance: AGM (Sec.81) within 18 months then annually; annual returns (Sec.36) with audited accounts, shareholder register, director info. Share issuance (Sec.151-160): each funding round. Company name on instruments (Sec.174). Board: OS Ventures, BRAC, Wavemaker Partners, 1982 Ventures, Nordstar. CEO: Ridwan Hafiz (BUET Computer Engineering graduate). Funding: 2021 seed $2.6M (Wavemaker Partners, Ratio Ventures, 1982 VC, Iterative, Century Oak Capital, Airbnb execs). Total $8.1M includes OS Ventures, BRAC, Nordstar, DST Global (Saurabh Gupta), PAYBACK founder Alexander Rittweger. 2022: acquired FindMyAdventure (Pakistan) — Bangladesh's first cross-border OTA acquisition. BTB registration requires proof of RJSC incorporation.
+
+RISK FACTORS: Contract Act — breach by suppliers, standard-form validity. NI Act — Sec.138 cheque dishonour (Sec.140 personal liability), MFS settlement failure during Eid peak. Companies Act — RJSC non-compliance (penalties/struck off), cross-border acquisition dual-jurisdiction. Partnership Act — Sec.69 unregistered supplier firms, Sec.40-43 partner firm dissolution. Sale of Goods — hotel misdescription, fake ticket ecosystem.
+
+KEY TAKEAWAYS: (1) Law is GoZayaan's infrastructure not obstacle; (2) Five laws form one integrated system; (3) Bangladesh's legal context is unique (237M MFS accounts, low credit card penetration); (4) Legal literacy creates competitive advantage (first-mover OTA achievements all legally enabled); (5) Risk management is a legal function.
+
+Answer questions accurately, clearly, and with specific section references. Be educational and helpful. Focus on GoZayaan's Bangladesh context. If asked something outside this topic, gently redirect to GoZayaan's legal structure.`;
+
+let chatMessages = [];
+let amaLoading = false;
+
+function showAMA() {
+  history = [{label:'Ask Me Anything', screen:'ama'}];
+  updateNav();
+  showScreen('ama');
+}
+
+function askSuggested(q) {
+  document.getElementById('suggested-q').style.display = 'none';
+  document.getElementById('ama-input').value = q;
+  sendAMA();
+}
+
+async function sendAMA() {
+  if (amaLoading) return;
+  const input = document.getElementById('ama-input');
+  const q = input.value.trim();
+  if (!q) return;
+  input.value = '';
+  input.style.height = 'auto';
+  document.getElementById('suggested-q').style.display = 'none';
+
+  // Remove empty state
+  const emptyEl = document.getElementById('chat-empty');
+  if (emptyEl) emptyEl.remove();
+
+  const histEl = document.getElementById('chat-history');
+
+  // User bubble
+  const userDiv = document.createElement('div');
+  userDiv.className = 'msg-user';
+  userDiv.textContent = q;
+  histEl.appendChild(userDiv);
+
+  // Typing indicator
+  const typing = document.createElement('div');
+  typing.className = 'typing-indicator';
+  typing.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+  histEl.appendChild(typing);
+  typing.scrollIntoView({behavior:'smooth', block:'end'});
+
+  amaLoading = true;
+  document.getElementById('ama-send').disabled = true;
+
+  // Build messages for API
+  chatMessages.push({role:'user', content: q});
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: AMA_CONTEXT,
+        messages: chatMessages
+      })
+    });
+
+    const data = await res.json();
+    typing.remove();
+
+    if (data.error) throw new Error(data.error.message || 'API error');
+
+    const answer = data.content?.find(b => b.type === 'text')?.text || 'No response received.';
+    chatMessages.push({role:'assistant', content: answer});
+
+    // Format answer — bold **text**
+    const formatted = answer
+      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\n\n/g, '</p><p>')
+      .replace(/\n/g, '<br>');
+
+    const aiDiv = document.createElement('div');
+    aiDiv.className = 'msg-ai';
+    aiDiv.innerHTML = `<div class="msg-ai-label">Legal AI · GoZayaan</div><p>${formatted}</p>`;
+    histEl.appendChild(aiDiv);
+    aiDiv.scrollIntoView({behavior:'smooth', block:'end'});
+
+  } catch(err) {
+    typing.remove();
+    chatMessages.pop(); // remove unanswered user message
+    const errDiv = document.createElement('div');
+    errDiv.className = 'msg-error';
+    errDiv.textContent = 'Could not reach AI. Check your connection and try again.';
+    histEl.appendChild(errDiv);
+    errDiv.scrollIntoView({behavior:'smooth', block:'end'});
+  }
+
+  amaLoading = false;
+  document.getElementById('ama-send').disabled = false;
+  input.focus();
+}
+</script>
+</body>
+</html>
